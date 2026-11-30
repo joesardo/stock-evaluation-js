@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { api } from '../api'
 import AnalystRating from './AnalystRating'
+import MarketCapIndicator from './MarketCapIndicator'
 import { ScoreIndicator } from './ScoreBar'
 
 export default function Watchlist() {
@@ -171,6 +172,7 @@ export default function Watchlist() {
             <thead>
               <tr>
                 <th>Symbol</th>
+                <th>Market Cap</th>
                 <th>Piotroski F-Score</th>
                 <th>Value Score</th>
                 <th>Analyst Rating</th>
@@ -180,10 +182,11 @@ export default function Watchlist() {
               {results.map((stock) => (
                 <tr key={stock.symbol}>
                   <td><strong>{stock.symbol}</strong></td>
-                  <td>{stock.piotroskiScore ? <ScoreIndicator score={stock.piotroskiScore} max={9} /> : '-'}</td>
+                  <td><MarketCapIndicator marketCap={stock.market_cap} category={stock.market_cap_category} /></td>
+                  <td><ScoreIndicator score={stock.piotroskiScore} max={9} /></td>
                   <td>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-                      {stock.valueScore ? <ScoreIndicator score={stock.valueScore} max={100} /> : '-'}
+                      <ScoreIndicator score={stock.valueScore} max={100} />
                       {stock.valueWarning ? (
                         <span title={stock.valueWarning} style={{ cursor: 'help' }}>⚠️</span>
                       ) : null}
