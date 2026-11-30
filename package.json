@@ -1,5 +1,5 @@
 {
-  "name": "stock-evaluation",
+  "name": "stock-evaluation-js",
   "version": "1.0.0",
   "description": "Lightweight stock evaluation tool using public financial metrics",
   "main": "dist/index.js",
