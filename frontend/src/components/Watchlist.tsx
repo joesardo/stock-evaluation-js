@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { api } from '../api'
+import AnalystRating from './AnalystRating'
 import { ScoreIndicator } from './ScoreBar'
 
 export default function Watchlist() {
@@ -172,6 +173,7 @@ export default function Watchlist() {
                 <th>Symbol</th>
                 <th>Piotroski F-Score</th>
                 <th>Value Score</th>
+                <th>Analyst Rating</th>
               </tr>
             </thead>
             <tbody>
@@ -187,6 +189,7 @@ export default function Watchlist() {
                       ) : null}
                     </div>
                   </td>
+                  <td><AnalystRating recommendation={stock.analyst_recommendation} /></td>
                 </tr>
               ))}
             </tbody>

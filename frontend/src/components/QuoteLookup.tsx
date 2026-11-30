@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { api, DetailedQuote } from '../api'
+import AnalystRating from './AnalystRating'
 
 interface QuoteLookupProps {
   symbol: string | null
@@ -97,8 +98,12 @@ function QuoteLookup({ symbol }: QuoteLookupProps) {
                 <div style={{ fontWeight: 600 }}>{formatPercent(quote.ytd_change)}</div>
               </div>
               <div>
-                <div style={{ color: 'var(--text-secondary)', fontSize: '0.8rem' }}>Recommendation</div>
+                <div style={{ color: 'var(--text-secondary)', fontSize: '0.8rem' }}>Model Recommendation</div>
                 <div style={{ fontWeight: 600 }}>{quote.recommendation}</div>
+              </div>
+              <div>
+                <div style={{ color: 'var(--text-secondary)', fontSize: '0.8rem' }}>Analyst Consensus</div>
+                <AnalystRating recommendation={quote.analyst_recommendation} />
               </div>
             </div>
           </div>

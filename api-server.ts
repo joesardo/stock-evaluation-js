@@ -268,6 +268,7 @@ app.get('/api/evaluate/symbol/:symbolOrQuery', async (req: Request, res: Respons
       matched_name: matchedName,
       company_name: data.company_name,
       price: data.price,
+      analyst_recommendation: data.analyst_recommendation,
       ytd_change: data.ytd_change,
       market_cap: data.market_cap,
       market_cap_category: getMarketCapCategory(data.market_cap),
@@ -334,6 +335,7 @@ async function evaluateStocksSequentially(
         const result = {
           symbol,
           company_name: data.company_name,
+          analyst_recommendation: data.analyst_recommendation,
           piotroskiScore,
           valueScore,
           valueWarning,
@@ -354,6 +356,7 @@ async function evaluateStocksSequentially(
         const result = {
           symbol,
           company_name: 'Unknown',
+          analyst_recommendation: null,
           piotroskiScore: 0,
           valueScore: 0,
           market_cap: null,

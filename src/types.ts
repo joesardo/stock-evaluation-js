@@ -1,6 +1,7 @@
 export interface StockData {
   symbol: string;
   company_name: string;
+  analyst_recommendation: AnalystRecommendation | null;
   price: number;
   pe_ratio: number | null;
   pb_ratio: number | null;
@@ -18,6 +19,18 @@ export interface StockData {
   revenue_growth: number | null;
   price_position: number | null;
   ytd_change: number | null; // Year-to-date price change percentage (-100 to +100)
+}
+
+export interface AnalystRecommendation {
+  rating: string | null;
+  analystCount: number | null;
+  recommendationMean: number | null;
+  targetMeanPrice: number | null;
+  strongBuy: number | null;
+  buy: number | null;
+  hold: number | null;
+  sell: number | null;
+  strongSell: number | null;
 }
 
 export interface MetricScore {

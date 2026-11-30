@@ -1,5 +1,6 @@
 import { useState, useEffect, forwardRef } from 'react'
 import { api } from '../api'
+import AnalystRating from './AnalystRating'
 import { ScoreIndicator } from './ScoreBar'
 
 interface Sector {
@@ -166,6 +167,7 @@ const SectorBrowser = forwardRef(function SectorBrowser() {
                 <th>Market Cap</th>
                 <th>Piotroski F-Score</th>
                 <th>Value Score</th>
+                <th>Analyst Rating</th>
               </tr>
             </thead>
             <tbody>
@@ -203,6 +205,7 @@ const SectorBrowser = forwardRef(function SectorBrowser() {
                         ) : null}
                       </div>
                     </td>
+                    <td><AnalystRating recommendation={stock.analyst_recommendation} /></td>
                   </tr>
                 ))}
             </tbody>

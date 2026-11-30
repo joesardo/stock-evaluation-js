@@ -166,6 +166,7 @@ export class AlphaVantageDataFetcher {
     return {
       symbol: symbol.toUpperCase(),
       company_name: fundamentals.Name || 'Unknown',
+      analyst_recommendation: null,
       price: currentPrice,
       pe_ratio: safeParse(fundamentals.PERatio) || safeParse(fundamentals.TrailingPE),
       pb_ratio: safeParse(fundamentals.PriceToBookRatio),
@@ -223,7 +224,7 @@ export class YFinanceDataFetcher {
       const [quote, result] = await Promise.all([
         yf.quote(symbol),
         yf.quoteSummary(symbol, { 
-          modules: ['financialData', 'defaultKeyStatistics']
+          modules: ['financialData', 'defaultKeyStatistics', 'recommendationTrend']
         })
       ]);
       
@@ -294,6 +295,57 @@ export class YFinanceDataFetcher {
     const revenueGrowth = safeParse(summary?.financialData?.revenueGrowth);
     const revenueGrowthPercent = revenueGrowth ? revenueGrowth * 100 : null;
 
+    const trend = summary?.recommendationTrend?.trend?.find((item: any) => item.period === '0m')
+      ?? summary?.recommendationTrend?.trend?.[0]
+    const recommendationCounts = {
+      strongBuy: safeParse(trend?.strongBuy),
+      buy: safeParse(trend?.buy),
+      hold: safeParse(trend?.hold),
+      sell: safeParse(trend?.sell),
+      strongSell: safeParse(trend?.strongSell)
+    }
+    const trendAnalystCount = Object.values(recommendationCounts)
+      .reduce<number>((total, count) => total + (count ?? 0), 0)
+    const analystCount = safeParse(summary?.financialData?.numberOfAnalystOpinions) ?? (trendAnalystCount || null)
+    const recommendationMean = safeParse(summary?.financialData?.recommendationMean)
+    const recommendationKey = String(summary?.financialData?.recommendationKey ?? '').toLowerCase().replace(/[\s-]+/g, '_')
+    const ratingByKey: Record<string, string> = {
+      strong_buy: 'Strong Buy',
+      buy: 'Buy',
+      hold: 'Hold',
+      underperform: 'Underperform',
+      sell: 'Sell',
+      strong_sell: 'Strong Sell'
+    }
+    const meanForRating = recommendationMean ?? (
+      trendAnalystCount > 0
+        ? (
+            (recommendationCounts.strongBuy ?? 0) +
+            (recommendationCounts.buy ?? 0) * 2 +
+            (recommendationCounts.hold ?? 0) * 3 +
+            (recommendationCounts.sell ?? 0) * 4 +
+            (recommendationCounts.strongSell ?? 0) * 5
+          ) / trendAnalystCount
+        : null
+    )
+    let analystRating = ratingByKey[recommendationKey] ?? null
+    if (!analystRating && meanForRating !== null) {
+      if (meanForRating <= 1.5) analystRating = 'Strong Buy'
+      else if (meanForRating <= 2.5) analystRating = 'Buy'
+      else if (meanForRating <= 3.5) analystRating = 'Hold'
+      else if (meanForRating <= 4.5) analystRating = 'Underperform'
+      else analystRating = 'Sell'
+    }
+    const analystRecommendation = analystRating || analystCount || recommendationMean !== null
+      ? {
+          rating: analystRating,
+          analystCount,
+          recommendationMean,
+          targetMeanPrice: safeParse(summary?.financialData?.targetMeanPrice),
+          ...recommendationCounts
+        }
+      : null
+
     // Price position in 52-week range
     let pricePosition: number | null = null;
     if (fiftyTwoWeekLow && fiftyTwoWeekHigh && fiftyTwoWeekLow !== fiftyTwoWeekHigh && currentPrice) {
@@ -328,6 +380,7 @@ export class YFinanceDataFetcher {
     return {
       symbol: symbol.toUpperCase(),
       company_name: quote.longName || quote.shortName || 'Unknown',
+      analyst_recommendation: analystRecommendation,
       price: currentPrice || 0,
       pe_ratio: peRatio,
       pb_ratio: pbRatio,

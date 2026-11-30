@@ -3,6 +3,7 @@ const API_URL = 'http://localhost:3000/api'
 export interface Stock {
   symbol: string
   company_name?: string
+  analyst_recommendation?: AnalystRecommendation | null
   piotroskiScore: number
   valueScore: number
   valueWarning?: string | null
@@ -11,6 +12,18 @@ export interface Stock {
   price?: number
   quality?: number
   value?: number
+}
+
+export interface AnalystRecommendation {
+  rating: string | null
+  analystCount: number | null
+  recommendationMean: number | null
+  targetMeanPrice: number | null
+  strongBuy: number | null
+  buy: number | null
+  hold: number | null
+  sell: number | null
+  strongSell: number | null
 }
 
 export interface SectorData {
@@ -33,6 +46,7 @@ export interface DetailedQuote {
   market_cap: number | null
   market_cap_category: string
   recommendation: string
+  analyst_recommendation: AnalystRecommendation | null
   valueWarning: string | null
   piotroski: {
     score: number
