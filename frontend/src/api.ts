@@ -60,7 +60,7 @@ export interface DetailedQuote {
 export interface RatePoint {
   symbol: string
   label: string
-  yield: number | null
+  value: number | null
   changePct: number | null
 }
 
@@ -79,6 +79,10 @@ export interface RatesSnapshot {
     gold: RatePoint
     crudeOil: RatePoint
   }
+  marketIndicators: {
+    volatility: RatePoint
+  }
+  warnings?: string[]
   regime: RatesRegime
 }
 

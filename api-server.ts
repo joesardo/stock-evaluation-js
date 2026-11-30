@@ -122,7 +122,7 @@ app.get('/api/market/rates', async (_req: Request, res: Response) => {
       return {
         symbol,
         label,
-        yield: normalizeYield(symbol, raw),
+        value: normalizeYield(symbol, raw),
         changePct: typeof quote?.regularMarketChangePercent === 'number' ? quote.regularMarketChangePercent : null
       }
     }
@@ -134,9 +134,24 @@ app.get('/api/market/rates', async (_req: Request, res: Response) => {
       crudeOil: toRate('CL=F', 'Crude Oil (WTI)', crude)
     }
 
+    const warnings: string[] = []
+    let volatilityQuote = null
+    try {
+      volatilityQuote = await withTimeout(yf.quote('^VIX'), 10000)
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Unknown quote error'
+      console.warn(`Failed to fetch VIX market indicator: ${message}`)
+      warnings.push('VIX data is unavailable; volatility is excluded from industry outlooks.')
+    }
+
+    const volatility = toRate('^VIX', 'VIX', volatilityQuote)
+    if (volatility.value === null && warnings.length === 0) {
+      warnings.push('VIX data is unavailable; volatility is excluded from industry outlooks.')
+    }
+
     const regime = getRatesRegime(
-      rates.threeMonth.yield,
-      rates.tenYear.yield,
+      rates.threeMonth.value,
+      rates.tenYear.value,
       rates.threeMonth.changePct,
       rates.tenYear.changePct
     )
@@ -144,6 +159,8 @@ app.get('/api/market/rates', async (_req: Request, res: Response) => {
     res.json({
       timestamp: new Date().toISOString(),
       rates,
+      marketIndicators: { volatility },
+      warnings,
       regime
     })
   } catch (error) {

@@ -105,7 +105,7 @@ function App() {
           <SectorBrowser ref={sectorBrowserRef} />
         </div>
         <div style={{ display: view === 'industries' ? 'block' : 'none' }}>
-          <IndustryBrowser ref={industryBrowserRef} ratesRegime={rates?.regime ?? null} />
+          <IndustryBrowser ref={industryBrowserRef} market={rates} />
         </div>
         <div style={{ display: view === 'quote' ? 'block' : 'none' }}>
           <QuoteLookup symbol={selectedQuote} />
