@@ -306,7 +306,9 @@ export class YFinanceDataFetcher {
     }
     const trendAnalystCount = Object.values(recommendationCounts)
       .reduce<number>((total, count) => total + (count ?? 0), 0)
-    const analystCount = safeParse(summary?.financialData?.numberOfAnalystOpinions) ?? (trendAnalystCount || null)
+    const analystCount = trendAnalystCount > 0
+      ? trendAnalystCount
+      : safeParse(summary?.financialData?.numberOfAnalystOpinions)
     const recommendationMean = safeParse(summary?.financialData?.recommendationMean)
     const recommendationKey = String(summary?.financialData?.recommendationKey ?? '').toLowerCase().replace(/[\s-]+/g, '_')
     const ratingByKey: Record<string, string> = {
