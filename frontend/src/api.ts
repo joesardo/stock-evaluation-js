@@ -78,6 +78,10 @@ export interface RatePoint {
   changePct: number | null
 }
 
+export interface MarketIndex extends RatePoint {
+  history: number[]
+}
+
 export interface RatesRegime {
   level: 'high' | 'normal' | 'low'
   trend: 'rising' | 'falling' | 'stable'
@@ -96,6 +100,7 @@ export interface RatesSnapshot {
   marketIndicators: {
     volatility: RatePoint
   }
+  indexes?: MarketIndex[]
   warnings?: string[]
   regime: RatesRegime
 }

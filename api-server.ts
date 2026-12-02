@@ -128,10 +128,10 @@ app.get('/api/market/rates', async (_req: Request, res: Response) => {
     }
 
     const rates = {
-      threeMonth: toRate('^IRX', '3M T-Bill', irx),
-      tenYear: toRate('^TNX', '10Y Treasury', tnx),
-      gold: toRate('GC=F', 'Gold', gold),
-      crudeOil: toRate('CL=F', 'Crude Oil (WTI)', crude)
+      threeMonth: toRate('^IRX', '3-month treasury', irx),
+      tenYear: toRate('^TNX', '10-year treasury', tnx),
+      gold: toRate('GC=F', 'gold', gold),
+      crudeOil: toRate('CL=F', 'crude oil (WTI)', crude)
     }
 
     const warnings: string[] = []
@@ -144,10 +144,39 @@ app.get('/api/market/rates', async (_req: Request, res: Response) => {
       warnings.push('VIX data is unavailable; volatility is excluded from industry outlooks.')
     }
 
-    const volatility = toRate('^VIX', 'VIX', volatilityQuote)
+    const volatility = toRate('^VIX', 'Volatility index (VIX)', volatilityQuote)
     if (volatility.value === null && warnings.length === 0) {
       warnings.push('VIX data is unavailable; volatility is excluded from industry outlooks.')
     }
+
+    const indexDefinitions = [
+      { symbol: '^GSPC', label: 'S&P 500' },
+      { symbol: '^DJI', label: 'Dow Jones' },
+      { symbol: '^IXIC', label: 'Nasdaq Composite' }
+    ]
+    const indexes = await Promise.all(indexDefinitions.map(async ({ symbol, label }) => {
+      const [quote, chart] = await Promise.all([
+        withTimeout(yf.quote(symbol), 10000).catch((error) => {
+          const message = error instanceof Error ? error.message : 'Unknown quote error'
+          console.warn(`Failed to fetch ${label} quote: ${message}`)
+          warnings.push(`${label} data is unavailable.`)
+          return null
+        }),
+        withTimeout<{ quotes?: { close?: number | null }[] }>(yf.chart(symbol, {
+          period1: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000),
+          interval: '1d'
+        }), 10000).catch((error) => {
+          const message = error instanceof Error ? error.message : 'Unknown chart error'
+          console.warn(`Failed to fetch ${label} trend: ${message}`)
+          return null
+        })
+      ])
+      const history = (chart?.quotes ?? [])
+        .map((point) => point.close)
+        .filter((close: unknown): close is number => typeof close === 'number' && Number.isFinite(close))
+
+      return { ...toRate(symbol, label, quote), history }
+    }))
 
     const regime = getRatesRegime(
       rates.threeMonth.value,
@@ -160,6 +189,7 @@ app.get('/api/market/rates', async (_req: Request, res: Response) => {
       timestamp: new Date().toISOString(),
       rates,
       marketIndicators: { volatility },
+      indexes,
       warnings,
       regime
     })
